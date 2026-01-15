@@ -2,191 +2,398 @@
 <html>
 <head>
   <meta charset="UTF-8" />
-  <title>Firebase Relay Control Dashboard</title>
+  <title>Firebase RFID Relay Control Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     body {
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       text-align: center;
-      background-color: #f9f9f9;
+      background-color: #f0f2f5;
       margin: 0;
       padding: 0 10px 40px;
-      display: flex;
-      flex-direction: column;
       min-height: 100vh;
-      justify-content: space-between;
     }
+    
     h1 {
-      margin-top: 30px;
-      font-size: 1.8rem;
+      margin-top: 25px;
+      font-size: 2rem;
+      color: #333;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
     }
-    .relay-card {
-      display: inline-block;
-      background-color: white;
-      padding: 20px;
-      margin: 15px;
-      border-radius: 15px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      width: 220px;
-      vertical-align: top;
+    
+    .dashboard-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
     }
-    .relay-card h2 {
-      margin-bottom: 10px;
-      font-size: 1.3rem;
+    
+    .main-panel {
+      flex: 3;
+      min-width: 300px;
     }
-    .relay-card p {
-      margin-bottom: 10px;
-      font-size: 1rem;
-    }
-    .relay-card button {
-      padding: 10px 20px;
-      border: none;
-      border-radius: 10px;
-      color: white;
-      background-color: blue;
-      cursor: pointer;
-      font-size: 16px;
-      width: 90%;
-      transition: opacity 0.3s ease;
-    }
-    .relay-card button:hover {
-      opacity: 0.8;
-    }
-    #allOffBtn, #logoutBtn {
-      max-width: 300px;
-      width: 90%;
-      padding: 12px 25px;
-      font-size: 16px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      margin: 15px auto;
-      display: block;
-      color: white;
-      transition: opacity 0.3s ease;
-    }
-    #allOffBtn {
-      background-color: #d32f2f;
-    }
-    #allOffBtn:hover {
-      opacity: 0.8;
-    }
-    #logoutBtn {
-      background-color: #555;
-    }
-    #logoutBtn:hover {
-      opacity: 0.8;
-    }
-
-    #dashboard {
-      display: none;
-    }
-    #loginForm {
-      max-width: 400px;
-      margin: 80px auto 20px;
+    
+    .side-panel {
+      flex: 2;
+      min-width: 280px;
       background: white;
-      padding: 30px 20px;
       border-radius: 15px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      text-align: left;
     }
-    #loginForm input {
-      width: 100%;
-      padding: 12px 15px;
-      margin: 10px 0 20px;
-      font-size: 1rem;
-      border: 1.5px solid #ccc;
-      border-radius: 10px;
-      box-sizing: border-box;
-      outline-offset: 2px;
-      transition: border-color 0.3s ease;
-    }
-    #loginForm input:focus {
-      border-color: #1e88e5;
-    }
-    #loginForm button {
-      width: 100%;
-      background-color: #1e88e5;
-      color: white;
-      padding: 12px;
-      font-size: 18px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color 0.3s ease;
-    }
-    #loginForm button:hover {
-      background-color: #1565c0;
-    }
-    #dashboard .relay-container {
-      max-width: 960px;
-      margin: 20px auto 0;
+    
+    .relay-container {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
     }
-    @media (max-width: 700px) {
-      .relay-card {
-        width: 90%;
-        margin: 10px auto;
-        display: block;
-      }
-      body {
-        padding: 0 10px 60px;
-      }
+    
+    .relay-card {
+      background: linear-gradient(145deg, #ffffff, #f5f5f5);
+      padding: 25px 15px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      width: 200px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
+    
+    .relay-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    
+    .relay-card h2 {
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+      color: #2c3e50;
+    }
+    
+    .relay-card .status {
+      font-size: 1.1rem;
+      margin: 15px 0;
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #f8f9fa;
+    }
+    
+    .status-on {
+      color: #27ae60;
+      font-weight: bold;
+    }
+    
+    .status-off {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+    
+    .relay-card button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+    
+    .btn-on {
+      background: linear-gradient(to right, #27ae60, #2ecc71);
+    }
+    
+    .btn-off {
+      background: linear-gradient(to right, #c0392b, #e74c3c);
+    }
+    
+    .relay-card button:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+    
+    .control-panel {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-top: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .control-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    
+    .control-buttons button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 150px;
+    }
+    
+    #allOnBtn {
+      background: linear-gradient(to right, #27ae60, #2ecc71);
+    }
+    
+    #allOffBtn {
+      background: linear-gradient(to right, #c0392b, #e74c3c);
+    }
+    
+    #logoutBtn {
+      background: linear-gradient(to right, #7f8c8d, #95a5a6);
+    }
+    
+    .control-buttons button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    /* Login Form */
+    #loginForm {
+      max-width: 400px;
+      margin: 60px auto 20px;
+      background: white;
+      padding: 40px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    #loginForm input {
+      width: 100%;
+      padding: 15px 20px;
+      margin: 12px 0 25px;
+      font-size: 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+    
+    #loginForm input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+    
+    #loginForm button {
+      width: 100%;
+      background: linear-gradient(to right, #3498db, #2980b9);
+      color: white;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    #loginForm button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    /* RFID Data Table */
+    .data-table {
+      margin-top: 30px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    th {
+      background: linear-gradient(to right, #3498db, #2980b9);
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+    
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .rfid-info {
+      background: linear-gradient(to right, #8e44ad, #9b59b6);
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    #lastRFID {
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+    
     footer {
       font-size: 0.9rem;
       color: #666;
-      padding: 10px 0;
+      padding: 20px 0;
       margin-top: 40px;
+      border-top: 1px solid #eee;
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard-container {
+        flex-direction: column;
+      }
+      
+      .relay-card {
+        width: 100%;
+        max-width: 250px;
+      }
+      
+      .control-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .control-buttons button {
+        width: 100%;
+      }
+    }
+    
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
 
-  <h1>Firebase Relay Control Dashboard</h1>
+  <h1>RFID Relay Control Dashboard</h1>
 
-  <!-- Login form -->
+  <!-- Login Form -->
   <div id="loginForm">
+    <h2>Login to Control Panel</h2>
     <input type="email" id="email" placeholder="Enter Email" required />
     <input type="password" id="password" placeholder="Enter Password" required />
     <button id="loginBtn">Login</button>
   </div>
 
   <!-- Dashboard -->
-  <div id="dashboard">
-    <div class="relay-container">
-      <div class="relay-card">
-        <h2>Relay 1</h2>
-        <p>Status: <span id="status1">Loading...</span></p>
-        <button id="btn1">Toggle</button>
+  <div id="dashboard" class="hidden">
+    <div class="dashboard-container">
+      <div class="main-panel">
+        <!-- RFID Information -->
+        <div class="rfid-info">
+          <h3>RFID Access System</h3>
+          <p>Last RFID Scan: <span id="lastRFID">Waiting for scan...</span></p>
+          <p>Current User: <span id="currentUser">Unknown</span></p>
+        </div>
+
+        <!-- Relay Cards -->
+        <div class="relay-container">
+          <div class="relay-card">
+            <h2>Relay 1</h2>
+            <div class="status">
+              Status: <span id="status1" class="status-off">Loading...</span>
+            </div>
+            <div class="status">
+              Last Toggle: <br><span id="lastToggle1">-</span>
+            </div>
+            <button id="btn1" class="btn-off">Toggle</button>
+          </div>
+
+          <div class="relay-card">
+            <h2>Relay 2</h2>
+            <div class="status">
+              Status: <span id="status2" class="status-off">Loading...</span>
+            </div>
+            <div class="status">
+              Last Toggle: <br><span id="lastToggle2">-</span>
+            </div>
+            <button id="btn2" class="btn-off">Toggle</button>
+          </div>
+
+          <div class="relay-card">
+            <h2>Relay 3</h2>
+            <div class="status">
+              Status: <span id="status3" class="status-off">Loading...</span>
+            </div>
+            <div class="status">
+              Last Toggle: <br><span id="lastToggle3">-</span>
+            </div>
+            <button id="btn3" class="btn-off">Toggle</button>
+          </div>
+
+          <div class="relay-card">
+            <h2>Relay 4</h2>
+            <div class="status">
+              Status: <span id="status4" class="status-off">Loading...</span>
+            </div>
+            <div class="status">
+              Last Toggle: <br><span id="lastToggle4">-</span>
+            </div>
+            <button id="btn4" class="btn-off">Toggle</button>
+          </div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="control-panel">
+          <h3>Master Controls</h3>
+          <div class="control-buttons">
+            <button id="allOnBtn">All ON</button>
+            <button id="allOffBtn">All OFF</button>
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </div>
       </div>
 
-      <div class="relay-card">
-        <h2>Relay 2</h2>
-        <p>Status: <span id="status2">Loading...</span></p>
-        <button id="btn2">Toggle</button>
-      </div>
-
-      <div class="relay-card">
-        <h2>Relay 3</h2>
-        <p>Status: <span id="status3">Loading...</span></p>
-        <button id="btn3">Toggle</button>
-      </div>
-
-      <div class="relay-card">
-        <h2>Relay 4</h2>
-        <p>Status: <span id="status4">Loading...</span></p>
-        <button id="btn4">Toggle</button>
+      <div class="side-panel">
+        <!-- RFID Log Table -->
+        <div class="data-table">
+          <h3>RFID Access Log</h3>
+          <table id="rfidTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>RFID Card</th>
+                <th>Action</th>
+                <th>Relay</th>
+              </tr>
+            </thead>
+            <tbody id="rfidTableBody">
+              <!-- Data will be inserted here -->
+            </tbody>
+          </table>
+          <div style="text-align: center; margin-top: 15px;">
+            <button id="clearLogBtn" style="background: #e74c3c; color: white; padding: 8px 20px; border: none; border-radius: 5px; cursor: pointer;">Clear Log</button>
+          </div>
+        </div>
       </div>
     </div>
-
-    <button id="allOffBtn">All OFF</button>
-    <button id="logoutBtn">Logout</button>
   </div>
 
   <footer>
-    Created by Tech StudyCell
+    RFID Relay Control System | Created by Tech StudyCell
   </footer>
 
   <!-- Firebase SDKs -->
@@ -195,23 +402,31 @@
   <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
 
   <script>
-    // Firebase config
+    // Firebase configuration
     const firebaseConfig = {
-  apiKey: "AIzaSyBs_2xtGyWkWxEcrwd1u7pN_WYIjzy1ewo",
-  authDomain: "home-automation-20917.firebaseapp.com",
-  databaseURL: "https://home-automation-20917-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "home-automation-20917",
-  storageBucket: "home-automation-20917.firebasestorage.app",
-  messagingSenderId: "864337596467",
-  appId: "1:864337596467:web:1d28cd29df58653c7d5346"
-};
+      apiKey: "AIzaSyBs_2xtGyWkWxEcrwd1u7pN_WYIjzy1ewo",
+      authDomain: "home-automation-20917.firebaseapp.com",
+      databaseURL: "https://home-automation-20917-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "home-automation-20917",
+      storageBucket: "home-automation-20917.firebasestorage.app",
+      messagingSenderId: "864337596467",
+      appId: "1:864337596467:web:1d28cd29df58653c7d5346"
+    };
 
+    // Initialize Firebase
     firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
+    // DOM Elements
     const loginForm = document.getElementById("loginForm");
     const dashboard = document.getElementById("dashboard");
     const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const lastRFID = document.getElementById("lastRFID");
+    const currentUser = document.getElementById("currentUser");
 
+    // Login function
     loginBtn.addEventListener("click", () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -224,18 +439,46 @@
       firebase.auth().signInWithEmailAndPassword(email, password)
         .then(userCredential => {
           console.log("Signed in as", userCredential.user.email);
-          loginForm.style.display = "none";
-          dashboard.style.display = "block";
+          currentUser.textContent = userCredential.user.email;
+          loginForm.classList.add("hidden");
+          dashboard.classList.remove("hidden");
           startRelayControl();
+          loadRFIDLogs();
         })
         .catch(error => {
           alert("Login failed: " + error.message);
         });
     });
 
-    function startRelayControl() {
-      const db = firebase.database();
+    // Logout function
+    logoutBtn.addEventListener("click", () => {
+      firebase.auth().signOut()
+        .then(() => {
+          dashboard.classList.add("hidden");
+          loginForm.classList.remove("hidden");
+          document.getElementById("email").value = "";
+          document.getElementById("password").value = "";
+        })
+        .catch(error => {
+          alert("Logout failed: " + error.message);
+        });
+    });
 
+    // Clear log function
+    clearLogBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear all logs?")) {
+        db.ref("/rfid_logs").remove()
+          .then(() => {
+            document.getElementById("rfidTableBody").innerHTML = "";
+            alert("Logs cleared successfully!");
+          })
+          .catch(error => {
+            alert("Error clearing logs: " + error.message);
+          });
+      }
+    });
+
+    function startRelayControl() {
       const relays = [
         { id: 1, path: "relay1" },
         { id: 2, path: "relay2" },
@@ -243,43 +486,119 @@
         { id: 4, path: "relay4" },
       ];
 
+      // Initialize relay listeners
       relays.forEach(relay => {
-        const statusText = document.getElementById(`status${relay.id}`);
-        const toggleButton = document.getElementById(`btn${relay.id}`);
+        const statusEl = document.getElementById(`status${relay.id}`);
+        const lastToggleEl = document.getElementById(`lastToggle${relay.id}`);
+        const btnEl = document.getElementById(`btn${relay.id}`);
         const relayRef = db.ref("/" + relay.path);
 
+        // Listen for relay state changes
         relayRef.on("value", (snapshot) => {
           const state = snapshot.val();
-          statusText.innerText = state ? "ON" : "OFF";
-          toggleButton.style.backgroundColor = state ? "green" : "blue";
+          statusEl.textContent = state ? "ON" : "OFF";
+          statusEl.className = state ? "status-on" : "status-off";
+          btnEl.textContent = state ? "TURN OFF" : "TURN ON";
+          btnEl.className = state ? "btn-on" : "btn-off";
         });
 
-        toggleButton.onclick = () => {
+        // Toggle button click handler
+        btnEl.onclick = () => {
           relayRef.get().then(snap => {
-            relayRef.set(!snap.val());
+            const newState = !snap.val();
+            relayRef.set(newState);
+            
+            // Log the action
+            logManualToggle(`Relay ${relay.id}`, newState ? "ON" : "OFF");
           });
         };
       });
 
+      // All ON button
+      document.getElementById("allOnBtn").onclick = () => {
+        relays.forEach(relay => {
+          db.ref("/" + relay.path).set(true);
+        });
+        logManualToggle("ALL Relays", "ON");
+      };
+
+      // All OFF button
       document.getElementById("allOffBtn").onclick = () => {
         relays.forEach(relay => {
           db.ref("/" + relay.path).set(false);
         });
+        logManualToggle("ALL Relays", "OFF");
       };
+
+      // Listen for RFID logs
+      db.ref("/rfid_logs").limitToLast(50).on("value", (snapshot) => {
+        updateRFIDTable(snapshot.val());
+      });
+
+      // Listen for last RFID scan
+      db.ref("/last_rfid").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          lastRFID.textContent = `${data.cardId} (${data.time})`;
+        }
+      });
     }
 
-    document.getElementById("logoutBtn").onclick = () => {
-      firebase.auth().signOut()
-        .then(() => {
-          dashboard.style.display = "none";
-          loginForm.style.display = "block";
-          document.getElementById("email").value = "";
-          document.getElementById("password").value = "";
-        })
-        .catch(error => {
-          alert("Logout failed: " + error.message);
+    function logManualToggle(relay, action) {
+      const logData = {
+        time: new Date().toLocaleString(),
+        action: action,
+        relay: relay,
+        method: "Manual",
+        user: firebase.auth().currentUser?.email || "Unknown"
+      };
+      
+      db.ref("/rfid_logs").push(logData);
+    }
+
+    function loadRFIDLogs() {
+      db.ref("/rfid_logs").limitToLast(50).once("value")
+        .then((snapshot) => {
+          updateRFIDTable(snapshot.val());
         });
-    };
+    }
+
+    function updateRFIDTable(logs) {
+      const tableBody = document.getElementById("rfidTableBody");
+      tableBody.innerHTML = "";
+      
+      if (!logs) {
+        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;">No logs available</td></tr>`;
+        return;
+      }
+      
+      // Convert object to array and sort by time (newest first)
+      const logsArray = Object.values(logs).sort((a, b) => 
+        new Date(b.time || 0) - new Date(a.time || 0)
+      );
+      
+      logsArray.forEach(log => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${log.time || "-"}</td>
+          <td>${log.cardId || "Manual"}</td>
+          <td>${log.action || "-"}</td>
+          <td>${log.relay || "-"}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Auto login if already authenticated
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        currentUser.textContent = user.email;
+        loginForm.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        startRelayControl();
+        loadRFIDLogs();
+      }
+    });
   </script>
 </body>
 </html>
